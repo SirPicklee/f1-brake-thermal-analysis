@@ -10,6 +10,24 @@ A comprehensive full-stack application combining finite element thermal analysis
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
 ---
+## 📸 Screenshots
+<img width="707" height="965" alt="Image" src="https://github.com/user-attachments/assets/468f9b32-b6e7-42c0-b823-cf40d11048a6" />
+
+<img width="748" height="897" alt="Image" src="https://github.com/user-attachments/assets/411958cc-c70d-4463-8ff9-745086b7aca7" />
+
+<img width="775" height="862" alt="Image" src="https://github.com/user-attachments/assets/266ad959-a23b-4e84-9bfd-2fbdcf137d90" />
+
+<img width="778" height="980" alt="Image" src="https://github.com/user-attachments/assets/68e577d8-7b06-43b4-ad33-e9460741175d" />
+
+<img width="433" height="866" alt="Image" src="https://github.com/user-attachments/assets/6c862457-2db0-44ce-bbde-a33cbaf4e943" />
+
+<img width="888" height="548" alt="Image" src="https://github.com/user-attachments/assets/f3c9c993-a84c-46c1-97c8-aed2d0bd7b8e" />
+
+<img width="646" height="533" alt="Image" src="https://github.com/user-attachments/assets/7ca82ebe-a798-4789-85df-40db8a011f32" />
+
+<img width="639" height="526" alt="Image" src="https://github.com/user-attachments/assets/7cac934c-c5f3-48fc-8cb5-90a528f24615" />
+
+<img width="625" height="467" alt="Image" src="https://github.com/user-attachments/assets/f6f8a703-dafb-410c-b5bc-6729ec452e19" />
 
 ## 🎯 Overview
 
@@ -166,8 +184,6 @@ Frontend accessible at `http://localhost:5500`
 
 ---
 
-## 📸 Screenshots
-
 ### Main Dashboard
 ![Dashboard](docs/images/dashboard.png)
 *Real-time simulation results with temperature graphs and brake zones*
@@ -301,7 +317,7 @@ This is a portfolio project, but suggestions and feedback are welcome!
 
 ## 📝 License
 
-Copyright © 2026 [Your Name]
+Copyright © 2026 tufan
 
 Licensed under the Apache License, Version 2.0. See [LICENSE](LICENSE) file for details.
 
