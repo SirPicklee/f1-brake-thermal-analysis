@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>F1 Brake Disc Thermal Analysis</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+</head>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>🏎️ F1 Brake Disc Thermal Analysis</h1>
+            <p class="subtitle">Professional-grade thermal simulation for Formula 1 brake systems</p>
+        </header>
+
+        <div class="controls-panel">
+            <div class="control-group">
+                <label for="track-select">Circuit</label>
+                <select id="track-select">
+                    <option value="monaco">Monaco Grand Prix</option>
+                    <option value="monza">Monza (Italian GP)</option>
+                    <option value="spa">Spa-Francorchamps</option>
+                    <option value="silverstone">Silverstone (British GP)</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <label for="material-select">Disc Material</label>
+                <select id="material-select">
+                    <option value="carbon_carbon">Carbon-Carbon Composite</option>
+                    <option value="carbon_ceramic">Carbon-Ceramic (SiC)</option>
+                    <option value="steel_ventilated">Steel (Ventilated)</option>
+                    <option value="ceramic_matrix">Advanced Ceramic Matrix</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <label for="laps-input">Number of Laps</label>
+                <input type="number" id="laps-input" min="1" max="10" value="3">
+            </div>
+
+            <div class="control-group">
+                <label for="cooling-input">Cooling Efficiency</label>
+                <input type="range" id="cooling-input" min="5" max="40" value="25" step="1">
+                <span id="cooling-value">25.0</span>
+            </div>
+
+
+            <div class="control-group">
+                <label for="weather-select">Weather Condition</label>
+                <select id="weather-select">
+                    <option value="dry">☀️ Dry</option>
+                    <option value="wet">🌧️ Wet (Rain)</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <label for="channel-select">Cooling Channels</label>
+                <select id="channel-select">
+                    <option value="none">None</option>
+                    <option value="basic">Basic (12 channels)</option>
+                    <option value="advanced">Advanced (24 channels)</option>
+                    <option value="extreme">Extreme (36 channels)</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <label for="pad-compound-select">Brake Pad Compound</label>
+                <select id="pad-compound-select">
+                    <option value="soft">Soft (High Grip)</option>
+                    <option value="medium" selected>Medium (Balanced)</option>
+                    <option value="hard">Hard (Long Life)</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <label for="driver-style-select">Driver Style</label>
+                <select id="driver-style-select">
+                    <option value="aggressive">Aggressive (Early, Hard)</option>
+                    <option value="smooth" selected>Smooth (Balanced)</option>
+                    <option value="conservative">Conservative (Late, Gentle)</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <label>
+                    <input type="checkbox" id="mode-2d"> Enable 2D Analysis
+                </label>
+                <p style="font-size: 0.8em; color: #888; margin-top: 5px;">Hotspot detection & heatmap</p>
+            </div>
+
+            <div class="control-group">
+                <label>
+                    <input type="checkbox" id="mode-live"> Live Telemetry Mode
+                </label>
+                <p style="font-size: 0.8em; color: #888; margin-top: 5px;">Real-time F1 dashboard replay</p>
+            </div>
+
+            <button id="simulate-btn" class="btn-primary">Run Simulation</button>
+            <button id="optimize-btn" class="btn-secondary">🔧 Optimize Cooling</button>
+            <button id="compare-btn" class="btn-secondary"
+                style="background: linear-gradient(135deg, #ff6600 0%, #ff9933 100%);">⚖️ Compare Configs</button>
+            <button id="stint-btn" class="btn-secondary"
+                style="background: linear-gradient(135deg, #9933ff 0%, #cc66ff 100%);">🏁 Stint Analysis</button>
+            <button id="strategy-btn" class="btn-secondary"
+                style="background: linear-gradient(135deg, #00cc00 0%, #00ff00 100%);">📊 Race Strategy</button>
+            <button id="maintenance-btn" class="btn-secondary"
+                style="background: linear-gradient(135deg, #cc0000 0%, #ff3333 100%);">🔧 Maintenance</button>
+            <button id="ai-optimize-btn" class="btn-secondary"
+                style="background: linear-gradient(135deg, #6600ff 0%, #9933ff 100%);">🤖 AI Optimize</button>
+        </div>
+
+        <div class="results-panel" id="results-panel" style="display: none;">
+
+            <h2>🔬 Simulation Results</h2>
+
+            <!-- 2D Disc Visualization -->
+            <div class="disc-2d-container">
+                <h3>🔴 Live Disc Temperature</h3>
+                <canvas id="disc-2d-canvas" width="300" height="300"></canvas>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-label">Peak Temperature</div>
+                <div class="stat-value" id="peak-temp">--</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Material Limit</div>
+                <div class="stat-value" id="material-limit">--</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Status</div>
+                <div class="stat-value" id="status">--</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Brake Efficiency</div>
+                <div class="stat-value" id="brake-fade">--</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Energy Balance</div>
+                <div class="stat-value" id="energy-balance">--</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Warping Risk</div>
+                <div class="stat-value" id="warping-risk">--</div>
+            </div>
+        </div>
+
+        <div class="stress-analysis-panel" id="stress-panel">
+            <h3>⚙️ Thermal Stress Analysis</h3>
+            <div class="stress-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Von Mises Stress</div>
+                    <div class="stat-value" id="von-mises-stress">--</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Safety Factor</div>
+                    <div class="stat-value" id="safety-factor">--</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Crack Risk</div>
+                    <div class="stat-value" id="crack-risk">--</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="pad-wear-panel" id="pad-wear-panel">
+            <h3>🔧 Brake Pad Wear Analysis</h3>
+            <div class="pad-wear-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Pad Thickness</div>
+                    <div class="stat-value" id="pad-thickness">--</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Life Remaining</div>
+                    <div class="stat-value" id="pad-life">--</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Pad Status</div>
+                    <div class="stat-value" id="pad-status">--</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="brake-balance-panel" id="brake-balance-panel">
+            <h3>⚖️ Brake Balance Analysis</h3>
+            <div class="balance-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Front Brake</div>
+                    <div class="stat-value" id="front-brake">--</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Rear Brake</div>
+                    <div class="stat-value" id="rear-brake">--</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Balance Type</div>
+                    <div class="stat-value" id="balance-bias">--</div>
+                </div>
+            </div>
+            <div class="balance-recommendation" id="balance-recommendation">
+                <p>--</p>
+            </div>
+        </div>
+
+        <div class="glazing-risk-panel" id="glazing-risk-panel">
+            <h3>🔥 Glazing Risk Analysis</h3>
+            <div class="glazing-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Glazing Risk</div>
+                    <div class="stat-value" id="glazing-risk-value">--</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Risk Level</div>
+                    <div class="stat-value" id="glazing-level">--</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Time Above Critical</div>
+                    <div class="stat-value" id="glazing-time">--</div>
+                </div>
+            </div>
+            <div class="glazing-recommendation" id="glazing-recommendation">
+                <p>--</p>
+            </div>
+        </div>
+
+        <div class="compound-analysis-panel" id="compound-analysis-panel">
+            <h3>🧪 Brake Pad Compound Analysis</h3>
+            <div class="compound-current">
+                <h4 id="current-compound-name">Current Compound</h4>
+                <div class="compound-bars">
+                    <div class="bar-item">
+                        <span>Grip Level:</span>
+                        <div class="bar-container">
+                            <div class="bar-fill" id="compound-grip-bar"></div>
+                        </div>
+                        <span id="compound-grip-value">-</span>
+                    </div>
+                    <div class="bar-item">
+                        <span>Durability:</span>
+                        <div class="bar-container">
+                            <div class="bar-fill" id="compound-durability-bar"></div>
+                        </div>
+                        <span id="compound-durability-value">-</span>
+                    </div>
+                    <div class="bar-item">
+                        <span>Temp Tolerance:</span>
+                        <div class="bar-container">
+                            <div class="bar-fill" id="compound-temp-bar"></div>
+                        </div>
+                        <span id="compound-temp-value">-</span>
+                    </div>
+                </div>
+                <div class="compound-pros-cons">
+                    <div class="pros" id="compound-pros"></div>
+                    <div class="cons" id="compound-cons"></div>
+                </div>
+            </div>
+            <div class="compound-recommendation" id="compound-recommendation">
+                <h4>💡 Recommendation</h4>
+                <p id="compound-rec-text">--</p>
+            </div>
+        </div>
+
+        <div class="tire-temp-panel" id="tire-temp-panel">
+            <h3>🏎️ Tire Temperature Correlation</h3>
+            <div class="tire-temp-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Tire Temperature</div>
+                    <div class="stat-value" id="tire-temp-value">--</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Tire Status</div>
+                    <div class="stat-value" id="tire-status">--</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Grip Level</div>
+                    <div class="stat-value" id="tire-grip">--</div>
+                </div>
+            </div>
+            <div class="tire-info" id="tire-info">
+                <p><strong>Optimal Range:</strong> <span id="tire-optimal-range">--</span></p>
+                <p id="tire-note">--</p>
+            </div>
+        </div>
+
+        <div class="disc-3d-container">
+            <h3>🔥 Live Disc Temperature Visualization</h3>
+            <canvas id="disc-3d-canvas"></canvas>
+            <div class="disc-3d-info">
+                <p>Current Temperature: <span id="disc-temp-display">--</span></p>
+                <p>Rotation Speed: <span id="disc-rpm-display">--</span> RPM</p>
+            </div>
+        </div>
+
+        <div class="lap-breakdown-panel" id="lap-breakdown-panel">
+            <h3>🏁 Lap-by-Lap Analysis</h3>
+            <div id="lap-breakdown-grid"></div>
+        </div>
+
+        <div class="brake-zones-panel" id="brake-zones-panel">
+            <h3>🔴 Brake Zones Analysis</h3>
+            <div id="brake-zones-grid"></div>
+        </div>
+
+        <div class="chart-container">
+            <canvas id="temp-chart"></canvas>
+        </div>
+        <div class="chart-container" style="margin-top: 30px;">
+            <canvas id="energy-chart"></canvas>
+        </div>
+    </div>
+
+    <div class="driver-analysis-panel" id="driver-analysis-panel">
+        <h3>🏎️ Driver Input Analysis</h3>
+        <div class="driver-current">
+            <h4 id="current-driver-style">Current Style: --</h4>
+            <div class="driver-comparison">
+                <div class="driver-style-card" id="driver-aggressive">
+                    <h5>Aggressive</h5>
+                    <ul id="aggressive-chars"></ul>
+                </div>
+                <div class="driver-style-card" id="driver-smooth">
+                    <h5>Smooth</h5>
+                    <ul id="smooth-chars"></ul>
+                </div>
+                <div class="driver-style-card" id="driver-conservative">
+                    <h5>Conservative</h5>
+                    <ul id="conservative-chars"></ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="track-visualization-panel" id="track-visualization-panel">
+        <h3>🗺️ Track Visualization</h3>
+        <div class="track-canvas-container">
+            <canvas id="track-canvas" width="800" height="500"></canvas>
+            <div class="track-legend">
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #00ff00;"></div>
+                    <span>Racing Line</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #ff0000;"></div>
+                    <span>Brake Zones</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #ffff00;"></div>
+                    <span>Car Position</span>
+                </div>
+            </div>
+        </div>
+        <div class="track-controls">
+            <button id="track-animate-btn" class="btn-primary">▶️ Animate Lap</button>
+            <button id="track-stop-btn" class="btn-secondary">⏹️ Stop</button>
+        </div>
+    </div>
+
+    <div class="comparison-panel" id="comparison-panel" style="display: none;">
+        <h2>⚖️ Side-by-Side Configuration Comparison</h2>
+
+        <div class="comparison-grid">
+            <div class="comparison-results">
+                <h3>Configuration A</h3>
+                <div id="comparison-a-results"></div>
+            </div>
+
+            <div class="comparison-middle">
+                <h3>Comparison</h3>
+                <div id="comparison-analysis"></div>
+            </div>
+
+            <div class="comparison-results">
+                <h3>Configuration B</h3>
+                <div id="comparison-b-results"></div>
+            </div>
+        </div>
+
+        <button onclick="location.reload()" class="btn-primary" style="margin-top: 30px;">Run New Comparison</button>
+    </div>
+
+    <div class="stint-panel" id="stint-panel" style="display: none;">
+        <h2>🏁 Multi-Lap Stint Degradation Analysis</h2>
+
+        <div class="stint-summary">
+            <div class="stint-stat">
+                <div class="stint-label">Total Laps</div>
+                <div class="stint-value" id="stint-total-laps">--</div>
+            </div>
+            <div class="stint-stat">
+                <div class="stint-label">Temp Increase</div>
+                <div class="stint-value" id="stint-temp-increase">--</div>
+            </div>
+            <div class="stint-stat">
+                <div class="stint-label">Friction Loss</div>
+                <div class="stint-value" id="stint-friction-loss">--</div>
+            </div>
+            <div class="stint-stat">
+                <div class="stint-label">Max Safe Laps</div>
+                <div class="stint-value" id="stint-max-laps">--</div>
+            </div>
+        </div>
+
+        <div class="stint-recommendation" id="stint-recommendation">
+            <h3>💡 Recommendation</h3>
+            <p id="stint-rec-text">--</p>
+        </div>
+
+        <div class="stint-chart-container">
+            <canvas id="stint-chart" width="800" height="400"></canvas>
+        </div>
+
+        <button onclick="location.reload()" class="btn-primary" style="margin-top: 30px;">Run New Analysis</button>
+    </div>
+
+    <div class="strategy-panel" id="strategy-panel" style="display: none;">
+        <h2>📊 Race Strategy Advisor</h2>
+
+        <div class="strategy-summary">
+            <div class="strategy-stat">
+                <div class="strategy-label">Race Distance</div>
+                <div class="strategy-value" id="strategy-race-laps">--</div>
+            </div>
+            <div class="strategy-stat">
+                <div class="strategy-label">Max Stint Length</div>
+                <div class="strategy-value" id="strategy-max-stint">--</div>
+            </div>
+            <div class="strategy-stat">
+                <div class="strategy-label">Limiting Factor</div>
+                <div class="strategy-value" id="strategy-limiting">--</div>
+            </div>
+            <div class="strategy-stat">
+                <div class="strategy-label">Optimal Strategy</div>
+                <div class="strategy-value" id="strategy-optimal">--</div>
+            </div>
+        </div>
+
+        <div class="strategy-options" id="strategy-options">
+            <h3>📋 Available Strategies</h3>
+        </div>
+
+        <div class="strategy-compatibility" id="strategy-compatibility">
+            <h3>🔧 Tire-Brake Compatibility</h3>
+            <p id="strategy-compat-text">--</p>
+        </div>
+
+        <button onclick="location.reload()" class="btn-primary" style="margin-top: 30px;">Run New Analysis</button>
+    </div>
+
+    <div class="maintenance-panel" id="maintenance-panel" style="display: none;">
+        <h2>🔧 Predictive Maintenance Analysis</h2>
+
+        <div class="maintenance-overall">
+            <div class="maintenance-status-card">
+                <h3>Overall System Health</h3>
+                <div class="status-badge" id="maintenance-overall-status">--</div>
+            </div>
+        </div>
+
+        <div class="maintenance-components">
+
+
+            <div class="component-card" id="disc-health">
+                <h4>⚫ Brake Disc</h4>
+                <p><strong>Status:</strong> <span id="disc-status">--</span></p>
+                <p><strong>Condition:</strong> <span id="disc-condition">--</span></p>
+                <p class="action-text" id="disc-action">--</p>
+            </div>
+
+            <div class="component-card" id="glazing-health">
+                <h4>🔥 Glazing</h4>
+                <p><strong>Status:</strong> <span id="glazing-status">--</span></p>
+                <p><strong>Risk Level:</strong> <span id="glazing-level">--</span></p>
+                <p class="action-text" id="glazing-action">--</p>
+            </div>
+
+            <div class="component-card" id="thermal-health">
+                <h4>⚡ Thermal Stress</h4>
+                <p><strong>Status:</strong> <span id="thermal-status">--</span></p>
+                <p><strong>Damage:</strong> <span id="thermal-damage">--</span></p>
+                <p class="action-text" id="thermal-action">--</p>
+            </div>
+        </div>
+
+        <div class="maintenance-prediction">
+            <h3>📅 Replacement Timeline</h3>
+            <div class="timeline-summary">
+                <p><strong>Laps Remaining:</strong> <span id="maint-laps-remaining">--</span></p>
+                <p><strong>Sessions Remaining:</strong> <span id="maint-sessions-remaining">--</span></p>
+            </div>
+            <div id="maint-milestones"></div>
+        </div>
+
+        <button onclick="location.reload()" class="btn-primary" style="margin-top: 30px;">Run New Analysis</button>
+    </div>
+
+    <div class="ai-optimizer-panel" id="ai-optimizer-panel" style="display: none;">
+        <h2>🤖 AI-Powered Configuration Optimizer</h2>
+
+        <div class="ai-learning-status">
+            <div class="ai-stat">
+                <div class="ai-label">Total Simulations</div>
+                <div class="ai-value" id="ai-total-sims">--</div>
+            </div>
+            <div class="ai-stat">
+                <div class="ai-label">Learning Status</div>
+                <div class="ai-value" id="ai-learning-status">--</div>
+            </div>
+            <div class="ai-stat">
+                <div class="ai-label">Confidence</div>
+                <div class="ai-value" id="ai-confidence">--</div>
+            </div>
+            <div class="ai-stat">
+                <div class="ai-label">Data Source</div>
+                <div class="ai-value" id="ai-source">--</div>
+            </div>
+        </div>
+
+        <div class="ai-recommendation">
+            <h3>💡 Recommended Configuration</h3>
+            <div class="ai-config-card">
+                <p><strong>Cooling Efficiency:</strong> <span id="ai-rec-cooling">--</span>%</p>
+                <p><strong>Channel Config:</strong> <span id="ai-rec-channels">--</span></p>
+                <p><strong>Pad Compound:</strong> <span id="ai-rec-compound">--</span></p>
+                <p class="ai-reasoning" id="ai-reasoning">--</p>
+            </div>
+            <button id="apply-ai-config" class="btn-primary">✅ Apply This Configuration</button>
+        </div>
+
+        <div class="ai-alternatives" id="ai-alternatives" style="display: none;">
+            <h3>📊 Alternative Configurations</h3>
+            <div id="ai-alt-list"></div>
+        </div>
+
+        <button onclick="location.reload()" class="btn-secondary" style="margin-top: 30px;">Run New
+            Optimization</button>
+    </div>
+
+    <div class="wear-animation-panel" id="wear-animation-panel" style="display: none;">
+        <h2>📉 Brake Pad Wear Progress Animation</h2>
+
+        <div class="wear-comparison">
+            <div class="wear-state">
+                <h3>🟢 Before (New)</h3>
+                <div class="pad-visual" id="pad-before">
+                    <div class="pad-bar" style="height: 100%; background: #00ff00;"></div>
+                    <div class="pad-label">12.0 mm</div>
+                </div>
+            </div>
+
+            <div class="wear-state">
+                <h3>🔴 After (Current)</h3>
+                <div class="pad-visual" id="pad-after">
+                    <div class="pad-bar" id="pad-current-bar" style="height: 100%; background: #00ff00;"></div>
+                    <div class="pad-label" id="pad-current-label">12.0 mm</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="wear-stats">
+            <div class="wear-stat-card">
+                <div class="wear-stat-label">Total Wear</div>
+                <div class="wear-stat-value" id="total-wear">0.00 mm</div>
+            </div>
+            <div class="wear-stat-card">
+                <div class="wear-stat-label">Life Remaining</div>
+                <div class="wear-stat-value" id="life-remaining">100%</div>
+            </div>
+            <div class="wear-stat-card">
+                <div class="wear-stat-label">Status</div>
+                <div class="wear-stat-value" id="wear-status">EXCELLENT</div>
+            </div>
+        </div>
+
+        <div class="wear-animation-controls">
+            <button id="animate-wear-btn" class="btn-primary">▶️ Animate Wear Process</button>
+            <button id="reset-wear-btn" class="btn-secondary">🔄 Reset</button>
+        </div>
+    </div>
+
+    <div class="advanced-charts-panel" id="advanced-charts-panel" style="display: none;">
+        <h2>📊 Advanced Performance Analytics</h2>
+
+        <div class="charts-grid">
+            <div class="chart-container">
+                <h3>🎯 Performance Radar</h3>
+                <canvas id="radar-chart"></canvas>
+            </div>
+
+            <div class="chart-container">
+                <h3>⏱️ Temperature Gauge</h3>
+                <canvas id="gauge-chart"></canvas>
+            </div>
+
+            <div class="chart-container-wide">
+                <h3>📈 Multi-Metric Analysis</h3>
+                <canvas id="multi-axis-chart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="heatmap-panel" id="heatmap-panel" style="display: none;">
+        <h2>🌡️ 2D Temperature Heatmap</h2>
+
+        <div class="heatmap-info">
+            <p>Radial temperature distribution across brake disc surface. Hover over the disc to see exact temperatures.
+            </p>
+        </div>
+
+        <div class="heatmap-container">
+            <canvas id="heatmap-canvas" width="600" height="600"></canvas>
+            <div class="heatmap-tooltip" id="heatmap-tooltip">
+                <div class="tooltip-temp">--°C</div>
+                <div class="tooltip-pos">Radius: --, Angle: --°</div>
+            </div>
+        </div>
+
+        <div class="heatmap-legend">
+            <div class="legend-title">Temperature Scale</div>
+            <div class="legend-gradient"></div>
+            <div class="legend-labels">
+                <span id="heatmap-min">0°C</span>
+                <span id="heatmap-max">1000°C</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="disc-3d-panel" id="disc-3d-panel" style="display: none;">
+        <h2>🎮 3D Interactive Brake Disc Model</h2>
+        <div class="disc-3d-info">
+            <p>Real-time 3D visualization. Use mouse to rotate, zoom, and inspect the brake disc.</p>
+        </div>
+        <div class="disc-3d-container">
+            <canvas id="disc-3d"></canvas>
+        </div>
+        <div class="disc-3d-controls">
+            <button id="rotate-3d-btn" class="btn-primary">🔄 Auto Rotate</button>
+            <button id="reset-3d-btn" class="btn-secondary">↺ Reset View</button>
+        </div>
+    </div>
+
+    <div class="live-telemetry-panel" id="live-telemetry-panel" style="display: none;">
+        <h2>📡 LIVE TELEMETRY - F1 BRAKE MONITORING</h2>
+
+        <div class="telemetry-main-grid">
+            <div class="telemetry-gauge">
+                <div class="gauge-label">BRAKE TEMP</div>
+                <div class="gauge-value" id="live-temp">--</div>
+                <div class="gauge-unit">°C</div>
+            </div>
+
+            <div class="telemetry-gauge">
+                <div class="gauge-label">BRAKE POWER</div>
+                <div class="gauge-value" id="live-power">--</div>
+                <div class="gauge-unit">kW</div>
+            </div>
+
+            <div class="telemetry-gauge">
+                <div class="gauge-label">EFFICIENCY</div>
+                <div class="gauge-value" id="live-efficiency">--</div>
+                <div class="gauge-unit">%</div>
+            </div>
+
+            <div class="telemetry-gauge">
+                <div class="gauge-label">PAD TEMP</div>
+                <div class="gauge-value" id="live-pad-temp">--</div>
+                <div class="gauge-unit">°C</div>
+            </div>
+        </div>
+
+        <div class="telemetry-status-bar">
+            <div class="status-item">
+                <span class="status-label">LAP:</span>
+                <span class="status-value" id="live-lap">1</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">TIME:</span>
+                <span class="status-value" id="live-time">00:00.0</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">STATUS:</span>
+                <span class="status-value" id="live-status">RUNNING</span>
+            </div>
+        </div>
+
+        <div class="telemetry-controls">
+            <button id="telemetry-play" class="telemetry-btn">▶️ PLAY</button>
+            <button id="telemetry-pause" class="telemetry-btn">⏸️ PAUSE</button>
+            <button id="telemetry-stop" class="telemetry-btn">⏹️ STOP</button>
+            <input type="range" id="telemetry-speed" min="1" max="10" value="5" step="1">
+            <span id="telemetry-speed-label">Speed: 5x</span>
+        </div>
+    </div>
+
+    <div class="loading" id="loading" style="display: none;">
+        <div class="spinner"></div>
+        <p id="loading-status">Running simulation...</p>
+        <div class="progress-container">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+        <p id="loading-details"></p>
+    </div>
+    </div>
+
+    <!-- Three.js Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
